@@ -1,0 +1,92 @@
+<%= render 'shared/header' %>
+
+<div class="flex">
+  <%= render 'shared/sidebar' %>
+
+  <main class="flex-1 p-6 bg-gray-50 min-h-screen">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">生徒一覧</h1>
+
+    <%= link_to '生徒を作成する', new_student_path, class: 'inline-block bg-green-500 hover:bg-green-600 text-white rounded px-4 py-2 mb-6 shadow' %>
+
+    <!-- 検索 + 並び替えフォーム -->
+    <%= form_with url: students_path, method: :get, local: true, class: "mb-6 flex flex-col md:flex-row gap-4 items-end" do %>
+      <!-- 名前検索 -->
+      <div class="flex-1">
+        <%= label_tag :q, "名前検索", class: "block text-sm font-semibold mb-1" %>
+        <%= text_field_tag :q, params[:q], class: "border border-gray-300 rounded w-full p-2" %>
+      </div>
+
+      <!-- 並び替え -->
+      <div>
+        <%= label_tag :sort, "並び替え", class: "block text-sm font-semibold mb-1" %>
+        <%= select_tag :sort, options_for_select([
+            ['名前（昇順）', 'name_asc'],
+            ['名前（降順）', 'name_desc'],
+            ['作成日（新しい順）', 'created_at_desc'],
+            ['作成日（古い順）', 'created_at_asc'],
+            ['身長（高い順）', 'height_desc'],
+            ['身長（低い順）', 'height_asc'],
+            ['体重（重い順）', 'weight_desc'],
+            ['体重（軽い順）', 'weight_asc'],
+            ['運動能力（高）', 'athletic_ability_desc'],
+            ['運動能力（低）', 'athletic_ability_asc'],
+            ['リーダーシップ（高）', 'leadership_desc'],
+            ['リーダーシップ（低）', 'leadership_asc'],
+            ['協調性（高）', 'cooperation_desc'],
+            ['協調性（低）', 'cooperation_asc'],
+            ['理系（高）', 'science_desc'],
+            ['理系（低）', 'science_asc'],
+            ['文系（高）', 'humanities_desc'],
+            ['文系（低）', 'humanities_asc']
+          ], params[:sort]), class: "border border-gray-300 rounded w-full p-2"
+        %>
+      </div>
+
+      <!-- 検索ボタン -->
+      <div>
+        <%= submit_tag "検索", class: "bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded shadow mt-6 md:mt-0" %>
+      </div>
+    <% end %>
+
+    <!-- 生徒テーブル -->
+    <div class="overflow-x-auto rounded shadow">
+      <table class="min-w-full table-auto bg-white border border-gray-200">
+        <thead class="bg-gray-100 text-gray-700 text-sm">
+          <tr>
+            <th class="px-4 py-2 border">名前</th>
+            <th class="px-4 py-2 border">性別</th>
+            <th class="px-4 py-2 border">身長</th>
+            <th class="px-4 py-2 border">体重</th>
+            <th class="px-4 py-2 border">運動能力</th>
+            <th class="px-4 py-2 border">リーダーシップ</th>
+            <th class="px-4 py-2 border">協調性</th>
+            <th class="px-4 py-2 border">理系科目</th>
+            <th class="px-4 py-2 border">文系科目</th>
+          </tr>
+        </thead>
+        <tbody class="text-gray-700">
+          <% @students.each do |student| %>
+            <tr class="hover:bg-gray-50">
+              <td class="border px-4 py-2">
+                <%= link_to student.name, student_path(student), class: 'text-blue-600 hover:underline' %>
+              </td>
+              <td class="border px-4 py-2"><%= student.gender %></td>
+              <td class="border px-4 py-2"><%= student.height %></td>
+              <td class="border px-4 py-2"><%= student.weight %></td>
+              <td class="border px-4 py-2"><%= student.athletic_ability %></td>
+              <td class="border px-4 py-2"><%= student.leadership %></td>
+              <td class="border px-4 py-2"><%= student.cooperation %></td>
+              <td class="border px-4 py-2"><%= student.science %></td>
+              <td class="border px-4 py-2"><%= student.humanities %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ページネーション -->
+    <div class="mt-6 flex justify-center">
+      <%= paginate @students, params: { q: params[:q], sort: params[:sort] } %>
+    </div>
+  </main>
+</div>
